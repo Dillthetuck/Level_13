@@ -45,18 +45,20 @@
 #
 # Techniques to use: requests, Beautiful Soup, loops, functions, and pagination.
 #
-# ------------------------------------------------------------------------------
-# Console Summary Output
-# ------------------------------------------------------------------------------
-#   - Total number of records collected
-#   - Number of team-seasons with winning records
-#   - Team-season with the most wins
-#   - Team-season with the highest win percentage
-#   - Team-season with the greatest goal differential
-#
-# ------------------------------------------------------------------------------
-# Deliverables
-# ------------------------------------------------------------------------------
-#   - Python file(s)
-#   - Generated hockey_team_statistics.csv file
-# ==============================================================================
+'''
+------------------------------------------------------------------------------
+Console Summary Output
+------------------------------------------------------------------------------
+  - Total number of records collected
+  - Number of team-seasons with winning records
+  - Team-season with the most wins
+  - Team-season with the highest win percentage
+  - Team-season with the greatest goal differential
+
+------------------------------------------------------------------------------
+Deliverables
+------------------------------------------------------------------------------
+  - Python file(s)
+  - Generated hockey_team_statistics.csv file
+==============================================================================
+'''
