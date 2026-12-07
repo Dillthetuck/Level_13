@@ -1,6 +1,92 @@
-# IMPORT the tools for downloading webpages, searching HTML,
-# handling page links, and working with tables
+# IMPORT necessary packages
+import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+import pandas as pd
 
+
+if __name__ == "__main__":
+
+    # SET next_url to the first page of the hockey statistics website
+    next_url = "https://www.scrapethissite.com/pages/forms/?page_num=1"
+
+    # SET page_number to 1
+    page_number = 1
+
+    # CREATE an empty list called team_seasons to store all collected objects
+    team_season_data = []
+    
+    
+
+
+
+    # WHILE next_url is not None:
+    while next_url is not None:
+
+        # DISPLAY the page number being scraped
+        print(f"Scraping page {page_number}...")
+
+        # SET current_url to next_url
+        current_url = next_url
+
+        # DOWNLOAD current_url using requests with a timeout
+        # STOP with an error if the request failed
+        response = requests.get(
+            current_url,
+            timeout=10
+        )
+        response.raise_for_status()
+
+
+        # PARSE the downloaded HTML using Beautiful Soup
+        soup = BeautifulSoup(
+            response.text,
+            "html.parser"
+            )
+
+        # FIND the hockey statistics table
+        # FIND the team-season data rows within that table
+
+        team_rows = soup.select("tr.team")
+
+
+
+    #     FOR each team-season row:
+    #         EXTRACT the team name and remove surrounding whitespace
+    #         EXTRACT the year, wins, losses, overtime losses,
+    #             win percentage, goals for, and goals against
+        for row in team_rows:
+            team_name = row.select_one("td.name").text.strip()
+            season_year = row.select_one("td.year").text.strip()
+            wins = row.select_one("td.wins").text.strip()
+            losses = row.select_one("td.losses").text.strip()   
+            ot_losses = row.select_one("td.ot-losses").text.strip()
+            win_percent = row.select_one("td.pct.text-success").text.strip()
+            goals_for = row.select_one("td.gf").text.strip()
+            goals_against = row.select_one("td.ga").text.strip()
+            differential = row.select_one("td.diff.text-success").text.strip()
+
+        print(team_name)
+        print(season_year)
+        print()
+
+
+
+    #         HANDLE any blank numeric fields before converting them
+    #         CONVERT the year and count fields to integers
+    #         CONVERT the win percentage to a decimal number
+
+    #         CREATE a TeamSeason object using these eight values
+    #         APPEND the object to the team_seasons list
+
+    #     FIND the link to the next page
+
+    #     IF a next-page link exists:
+    #         COMBINE current_url with that link to form a complete URL
+    #         SET next_url to that complete URL
+    #         INCREASE page_number by 1
+    #     OTHERWISE:
+    #         SET next_url to None
 # SET next_url to the first page of the hockey statistics website
 
 # SET page_number to 1
