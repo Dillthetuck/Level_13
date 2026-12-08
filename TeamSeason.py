@@ -10,9 +10,9 @@ class TeamSeason:
                  overtime_losses, 
                  win_percentage, 
                  goals_for, 
-                 goals_against,
-                 score_differential
+                 goals_against
                  ):
+        
         self.team_name = team_name
         self.year = year
         self.wins = wins
@@ -21,7 +21,6 @@ class TeamSeason:
         self.win_percentage = win_percentage
         self.goals_for = goals_for
         self.goals_against = goals_against
-        self.goal_differential = score_differential
 
     # a method to calculate goal differential:
     def calculate_goal_differential(self):

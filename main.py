@@ -7,11 +7,11 @@ from TeamSeason import TeamSeason
 
 # function to display summary statistics
 def display():
-    print(f"Total records collected: {total_records}")
+    print(f"\nTotal records collected: {total_records}")
     print(f"Number of team-seasons with winning records: {winning_seasons}")
     print(f"Team-season with the most wins: {most_wins_season.team_name} ({most_wins_season.year}) - Wins: {most_wins_season.wins}")
     print(f"Team-season with the highest win percentage: {highest_percentage_season.team_name} ({highest_percentage_season.year}) - Win Percentage: {highest_percentage_season.win_percentage:.3f}")
-    print(f"Team-season with the greatest goal differential: {greatest_differential_season.team_name} ({greatest_differential_season.year}) - Goal Differential: {greatest_differential_season.calculate_goal_differential()}")
+    print(f"Team-season with the greatest goal differential: {greatest_differential_season.team_name} ({greatest_differential_season.year}) - Goal Differential: {greatest_differential_season.calculate_goal_differential()}\n")
 
 
 
@@ -24,7 +24,7 @@ if __name__ == "__main__":
     page_number = 1
 
     # create an empty list called team_seasons to store all collected objects
-    team_season_data = []
+    team_seasons = []
     
     
 
@@ -52,21 +52,21 @@ if __name__ == "__main__":
             )
 
         #find the team-season data rows within that table
-        team_rows = soup.select("tr.team")
+        table = soup.find("table", class_="table")
+        team_rows = table.select("tr.team")
 
         for row in team_rows:
 
     #     FOR each team-season row:
     #         extract all of the data required
             team_name = row.select_one("td.name").text.strip()
-            season_year = row.select_one("td.year").text.strip()
+            year = row.select_one("td.year").text.strip()
             wins = row.select_one("td.wins").text.strip()
             losses = row.select_one("td.losses").text.strip()   
-            ot_losses = row.select_one("td.ot-losses").text.strip()
-            win_percent = row.select_one("td.pct").text.strip()
+            overtime_losses = row.select_one("td.ot-losses").text.strip()
+            win_percentage = row.select_one("td.pct").text.strip()
             goals_for = row.select_one("td.gf").text.strip()
             goals_against = row.select_one("td.ga").text.strip()
-            differential = row.select_one("td.diff").text.strip()
 
 
             # data validation and conversion
@@ -81,20 +81,20 @@ if __name__ == "__main__":
             else:
                 losses = 0
 
-            if season_year != "" and season_year != "0":
-                season_year = int(season_year)
+            if year != "" and year != "0":
+                year = int(year)
             else:
-                season_year = 0
+                year = 0
 
-            if ot_losses != "" and ot_losses != "0":
-                ot_losses = int(ot_losses)
+            if overtime_losses != "" and overtime_losses != "0":
+                overtime_losses = int(overtime_losses)
             else:
-                ot_losses = 0
+                overtime_losses = 0
 
-            if win_percent != "" and win_percent != "0":
-                win_percent = float(win_percent)
+            if win_percentage != "" and win_percentage != "0":
+                win_percentage = float(win_percentage)
             else:
-                win_percent = 0.0
+                win_percentage = 0.0
 
             if goals_for != "" and goals_for != "0":
                 goals_for = int(goals_for)
@@ -105,19 +105,13 @@ if __name__ == "__main__":
                 goals_against = int(goals_against)
             else:
                 goals_against = 0
-
-            if differential != "" and differential != "0":
-                differential = int(differential)
-            else:
-                differential = 0
-
             
 
         # a TeamSeason object using these eight values
-            team_season = TeamSeason(team_name, season_year, wins, losses, ot_losses, win_percent, goals_for, goals_against, differential)
+            team_season = TeamSeason(team_name, year, wins, losses, overtime_losses, win_percentage, goals_for, goals_against)
  
         # append the object to the team_seasons list
-            team_season_data.append(team_season)
+            team_seasons.append(team_season)
 
 
     # if next page exists, set next_url to that page's URL, otherwise set next_url to None
@@ -133,16 +127,21 @@ if __name__ == "__main__":
         else: 
             next_url = None
 
+# check if team_seasons is empty
+    if not team_seasons:
+        print("No team-season data found. Exiting program.")
+        exit()
+
 
 # set varibales to init values for summary statistics
-    total_records = len(team_season_data)
+    total_records = len(team_seasons)
     winning_seasons = 0
-    most_wins_season = team_season_data[0] 
-    highest_percentage_season = team_season_data[0] 
-    greatest_differential_season = team_season_data[0] 
+    most_wins_season = team_seasons[0] 
+    highest_percentage_season = team_seasons[0] 
+    greatest_differential_season = team_seasons[0] 
 
-#iterate through the team_season_data list to calculate summary statistics
-    for team_season in team_season_data:
+#iterate through the team_seasons list to calculate summary statistics
+    for team_season in team_seasons:
 
         if team_season.has_winning_record():
             winning_seasons += 1
@@ -164,7 +163,7 @@ if __name__ == "__main__":
 #create list for storing the dicts for the df
     season_data = []
 
-    for team_season in team_season_data:
+    for team_season in team_seasons:
         season_data.append(team_season.to_dictionary())
 
 #pandas df
@@ -173,5 +172,4 @@ if __name__ == "__main__":
 #export to csv
     df.to_csv("hockey_team_statistics.csv", index=False)
 
-# DISPLAY a message confirming that the CSV was saved
-    print("CSV file saved successfully.")
+    print("\nCSV file saved successfully.\n")
