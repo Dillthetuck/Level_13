@@ -21,7 +21,7 @@ class TeamSeason:
         self.win_percentage = win_percentage
         self.goals_for = goals_for
         self.goals_against = goals_against
-        self.score_differential = score_differential
+        self.goal_differential = score_differential
 
     # a method to calculate goal differential:
     def calculate_goal_differential(self):
