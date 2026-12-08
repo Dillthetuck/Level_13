@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 import pandas as pd
 from TeamSeason import TeamSeason
 
-
+# function to display summary statistics
 def display():
     print(f"Total records collected: {total_records}")
     print(f"Number of team-seasons with winning records: {winning_seasons}")
@@ -17,30 +17,27 @@ def display():
 
 if __name__ == "__main__":
 
-    # SET next_url to the first page of the hockey statistics website
+    # next url = starting page
     next_url = "https://www.scrapethissite.com/pages/forms/?page_num=1"
 
-    # SET page_number to 1
+    # set page_number to 1
     page_number = 1
 
-    # CREATE an empty list called team_seasons to store all collected objects
+    # create an empty list called team_seasons to store all collected objects
     team_season_data = []
     
     
 
-
-
-    # WHILE next_url is not None:
+    # loop through the pages until next_url is None
     while next_url is not None:
 
-        # DISPLAY the page number being scraped
         print(f"Scraping page {page_number}...")
 
-        # SET current_url to next_url
+        # set current_url to next_url
         current_url = next_url
 
-        # DOWNLOAD current_url using requests with a timeout
-        # STOP with an error if the request failed
+        # download current_url using requests with a timeout
+        # stop with an error if the request failed
         response = requests.get(
             current_url,
             timeout=10
@@ -48,26 +45,19 @@ if __name__ == "__main__":
         response.raise_for_status()
 
 
-        # PARSE the downloaded HTML using Beautiful Soup
+        # parse the downloaded HTML using Beautiful Soup
         soup = BeautifulSoup(
             response.text,
             "html.parser"
             )
 
-        # FIND the hockey statistics table
-        # FIND the team-season data rows within that table
-
+        #find the team-season data rows within that table
         team_rows = soup.select("tr.team")
-
-
-
 
         for row in team_rows:
 
     #     FOR each team-season row:
-    #         EXTRACT the team name and remove surrounding whitespace
-    #         EXTRACT the year, wins, losses, overtime losses,
-    #             win percentage, goals for, and goals against
+    #         extract all of the data required
             team_name = row.select_one("td.name").text.strip()
             season_year = row.select_one("td.year").text.strip()
             wins = row.select_one("td.wins").text.strip()
@@ -123,10 +113,10 @@ if __name__ == "__main__":
 
             
 
-    #         CREATE a TeamSeason object using these eight values
+        # a TeamSeason object using these eight values
             team_season = TeamSeason(team_name, season_year, wins, losses, ot_losses, win_percent, goals_for, goals_against, differential)
  
-    #         APPEND the object to the team_seasons list
+        # append the object to the team_seasons list
             team_season_data.append(team_season)
 
 
@@ -144,40 +134,26 @@ if __name__ == "__main__":
             next_url = None
 
 
-# SET total_records to the number of objects in team_seasons
-# SET winning_seasons to 0
+# set varibales to init values for summary statistics
     total_records = len(team_season_data)
     winning_seasons = 0
-
-# SET most_wins_season to the first object in team_seasons
     most_wins_season = team_season_data[0] 
-# SET highest_percentage_season to the first object in team_seasons
     highest_percentage_season = team_season_data[0] 
-# SET greatest_differential_season to the first object in team_seasons
     greatest_differential_season = team_season_data[0] 
 
-
+#iterate through the team_season_data list to calculate summary statistics
     for team_season in team_season_data:
 
-    # FOR each season in team_seasons:
         if team_season.has_winning_record():
             winning_seasons += 1
 
 
-    #     IF this season's wins exceed most_wins_season's wins:
-    #         SET most_wins_season to this season
+# check if team has highest wins, highest win percentage, and greatest goal differential
         if team_season.wins > most_wins_season.wins:
             most_wins_season = team_season
 
-    #     IF this season's win percentage exceeds highest_percentage_season's:
-    #         SET highest_percentage_season to this season
-
         if team_season.win_percentage > highest_percentage_season.win_percentage:
             highest_percentage_season = team_season
-
-    #     CALL this season's goal-differential method
-    #     IF its result exceeds greatest_differential_season's method result:
-    #         SET greatest_differential_season to this season
 
         if team_season.calculate_goal_differential() > greatest_differential_season.calculate_goal_differential():
             greatest_differential_season = team_season
@@ -185,21 +161,16 @@ if __name__ == "__main__":
     #print the summary statistics to the console
     display()
 
-# CREATE an empty list called season_data
+#create list for storing the dicts for the df
     season_data = []
-# FOR each season in team_seasons:
-#     CALL the season's dictionary method
-#     APPEND the returned dictionary to season_data
 
     for team_season in team_season_data:
         season_data.append(team_season.to_dictionary())
 
-
-# CREATE a Pandas DataFrame from season_data
+#pandas df
     df = pd.DataFrame(season_data)
 
-
-# SAVE the DataFrame to "hockey_team_statistics.csv"
+#export to csv
     df.to_csv("hockey_team_statistics.csv", index=False)
 
 # DISPLAY a message confirming that the CSV was saved

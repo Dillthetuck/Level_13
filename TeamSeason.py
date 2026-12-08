@@ -1,4 +1,4 @@
-# DEFINE a TeamSeason class
+
 class TeamSeason:
 
 # constructer method:
