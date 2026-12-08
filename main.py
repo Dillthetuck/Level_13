@@ -3,6 +3,7 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import pandas as pd
+from TeamSeason import TeamSeason
 
 
 if __name__ == "__main__":
@@ -51,42 +52,89 @@ if __name__ == "__main__":
 
 
 
+
+        for row in team_rows:
+
     #     FOR each team-season row:
     #         EXTRACT the team name and remove surrounding whitespace
     #         EXTRACT the year, wins, losses, overtime losses,
     #             win percentage, goals for, and goals against
-        for row in team_rows:
             team_name = row.select_one("td.name").text.strip()
             season_year = row.select_one("td.year").text.strip()
             wins = row.select_one("td.wins").text.strip()
             losses = row.select_one("td.losses").text.strip()   
             ot_losses = row.select_one("td.ot-losses").text.strip()
-            win_percent = row.select_one("td.pct.text-success").text.strip()
+            win_percent = row.select_one("td.pct").text.strip()
             goals_for = row.select_one("td.gf").text.strip()
             goals_against = row.select_one("td.ga").text.strip()
-            differential = row.select_one("td.diff.text-success").text.strip()
-
-        print(team_name)
-        print(season_year)
-        print()
+            differential = row.select_one("td.diff").text.strip()
 
 
+            # data validation and conversion
 
-    #         HANDLE any blank numeric fields before converting them
-    #         CONVERT the year and count fields to integers
-    #         CONVERT the win percentage to a decimal number
+            if wins != "" and wins != "0":
+                wins = int(wins)
+            else:
+                wins = 0
+
+            if losses != "" and losses != "0":
+                losses = int(losses)
+            else:
+                losses = 0
+
+            if season_year != "" and season_year != "0":
+                season_year = int(season_year)
+            else:
+                season_year = 0
+
+            if ot_losses != "" and ot_losses != "0":
+                ot_losses = int(ot_losses)
+            else:
+                ot_losses = 0
+
+            if win_percent != "" and win_percent != "0":
+                win_percent = float(win_percent)
+            else:
+                win_percent = 0.0
+
+            if goals_for != "" and goals_for != "0":
+                goals_for = int(goals_for)
+            else:
+                goals_for = 0
+
+            if goals_against != "" and goals_against != "0":
+                goals_against = int(goals_against)
+            else:
+                goals_against = 0
+
+            if differential != "" and differential != "0":
+                differential = int(differential)
+            else:
+                differential = 0
+
+            
 
     #         CREATE a TeamSeason object using these eight values
+            team_season = TeamSeason(team_name, season_year, wins, losses, ot_losses, win_percent, goals_for, goals_against, differential)
+ 
     #         APPEND the object to the team_seasons list
+            team_season_data.append(team_season)
 
-    #     FIND the link to the next page
+            print(TeamSeason.to_dictionary(team_season) )
 
-    #     IF a next-page link exists:
-    #         COMBINE current_url with that link to form a complete URL
-    #         SET next_url to that complete URL
-    #         INCREASE page_number by 1
-    #     OTHERWISE:
-    #         SET next_url to None
+    # if next page exists, set next_url to that page's URL, otherwise set next_url to None
+        next_link = None
+
+        for link in soup.select("ul.pagination a"):
+            if link.get_text(strip=True) == "»":
+                next_link = link
+                break
+        if next_link:
+            next_url = urljoin(current_url, next_link["href"])
+            page_number += 1
+        else: 
+            next_url = None
+
 # SET next_url to the first page of the hockey statistics website
 
 # SET page_number to 1
